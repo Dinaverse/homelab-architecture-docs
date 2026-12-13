@@ -6,7 +6,7 @@ services:
     container_name: n8n_db
     environment:
       - POSTGRES_USER=n8n_user
-      - POSTGRES_PASSWORD=n8n_password
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       - POSTGRES_DB=n8n
     volumes:
       - n8n_db_data:/var/lib/postgresql/data
@@ -17,24 +17,21 @@ services:
     container_name: n8n_main
     restart: always
     ports:
-      - "5678:5678"
+      - "127.0.0.1:5678:5678"
     environment:
       - DB_TYPE=postgresdb
       - DB_POSTGRESDB_DATABASE=n8n
       - DB_POSTGRESDB_HOST=db
       - DB_POSTGRESDB_PORT=5432
       - DB_POSTGRESDB_USER=n8n_user
-      - DB_POSTGRESDB_PASSWORD=n8n_password
-      - N8N_ENCRYPTION_KEY=your_secret_key
+      - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env}
       - N8N_COMMUNITY_PACKAGES_ENABLED=true
-      - NODE_FUNCTION_ALLOW_BUILTIN=child_process
-      - NODE_FUNCTION_ALLOW_EXTERNAL=child_process
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - n8n_data:/home/node/.n8n
-      - /home/dina:/home/node/scripts # Access to your local programs
-      - /var/run/docker.sock:/var/run/docker.sock # Allows n8n to control Docker
+      - /home/dina:/home/node/scripts:ro # Read-only access to local scripts
     depends_on:
       - db
 
@@ -42,7 +39,7 @@ services:
     container_name: cloudflared-tunnel
     image: cloudflare/cloudflared:latest
     restart: always
-    command: tunnel --no-autoupdate run --token YOUR_CLOUDFLARE_TUNNEL_TOKEN
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in .env}
     depends_on:
       - n8n
 

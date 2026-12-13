@@ -168,3 +168,7 @@ Start here based on your goal:
 ---
 
 *Sovereign by design — every component runs locally, owned entirely, zero cloud dependencies.*
+
+## License
+
+See [LICENSING.md](LICENSING.md) for exact file-level scope and exclusions.
